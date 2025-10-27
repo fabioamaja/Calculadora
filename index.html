@@ -1,0 +1,713 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Calculadora de Importação - Toys for Boys</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background: linear-gradient(135deg, #0a1628 0%, #1a2e4a 50%, #0a1628 100%);
+            min-height: 100vh;
+            padding: 20px;
+        }
+
+        .container {
+            max-width: 1200px;
+            margin: 0 auto;
+        }
+
+        .header {
+            text-align: center;
+            margin-bottom: 30px;
+        }
+
+        .header-box {
+            background: #0a1628;
+            padding: 40px;
+            border-radius: 20px;
+            margin-bottom: 20px;
+            box-shadow: 0 8px 32px rgba(0,0,0,0.5);
+        }
+
+        .header h1 {
+            color: #7dd3fc;
+            font-size: 2.5rem;
+            margin-bottom: 10px;
+            font-weight: bold;
+        }
+
+        .header p {
+            font-size: 1rem;
+            color: #7dd3fc;
+            font-weight: 500;
+        }
+
+        .card {
+            background: rgba(255, 255, 255, 0.95);
+            border-radius: 20px;
+            padding: 30px;
+            margin-bottom: 20px;
+            box-shadow: 0 8px 32px rgba(0,0,0,0.3);
+        }
+
+        .input-group {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(250px, 1fr));
+            gap: 20px;
+            margin-bottom: 20px;
+        }
+
+        .input-field {
+            display: flex;
+            flex-direction: column;
+        }
+
+        label {
+            color: #0a1628;
+            font-weight: 600;
+            margin-bottom: 8px;
+            font-size: 0.95rem;
+        }
+
+        input {
+            padding: 15px;
+            border-radius: 12px;
+            border: 2px solid #d1d5db;
+            background: white;
+            color: #0a1628;
+            font-size: 1.1rem;
+            transition: all 0.3s;
+        }
+
+        input::placeholder {
+            color: #9ca3af;
+        }
+
+        input:focus {
+            outline: none;
+            border-color: #7dd3fc;
+            box-shadow: 0 0 0 3px rgba(125, 211, 252, 0.2);
+        }
+
+        .btn-calculate {
+            width: 100%;
+            padding: 18px;
+            background: linear-gradient(135deg, #0a1628 0%, #1a2e4a 100%);
+            color: #7dd3fc;
+            border: none;
+            border-radius: 12px;
+            font-size: 1.2rem;
+            font-weight: bold;
+            cursor: pointer;
+            transition: all 0.3s;
+            box-shadow: 0 4px 15px rgba(10, 22, 40, 0.4);
+        }
+
+        .btn-calculate:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 6px 20px rgba(125, 211, 252, 0.4);
+            background: linear-gradient(135deg, #1a2e4a 0%, #0a1628 100%);
+        }
+
+        .results {
+            display: none;
+        }
+
+        .results.active {
+            display: block;
+        }
+
+        .summary-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(250px, 1fr));
+            gap: 15px;
+            margin-bottom: 20px;
+        }
+
+        .summary-box {
+            background: rgba(125, 211, 252, 0.15);
+            padding: 20px;
+            border-radius: 12px;
+            text-align: center;
+            border: 2px solid rgba(125, 211, 252, 0.3);
+        }
+
+        .summary-box p:first-child {
+            color: rgba(125, 211, 252, 0.9);
+            font-size: 0.85rem;
+            margin-bottom: 8px;
+            font-weight: 600;
+        }
+
+        .summary-box p:nth-child(2) {
+            color: #7dd3fc;
+            font-size: 1.5rem;
+            font-weight: bold;
+            margin-bottom: 4px;
+        }
+
+        .summary-box p:last-child {
+            color: #7dd3fc;
+            font-size: 0.9rem;
+        }
+
+        .section-title {
+            color: #0a1628;
+            font-size: 1.3rem;
+            font-weight: bold;
+            margin-bottom: 15px;
+            border-bottom: 3px solid #0a1628;
+            padding-bottom: 10px;
+        }
+
+        .detail-row {
+            display: flex;
+            justify-content: space-between;
+            padding: 12px 0;
+            border-bottom: 1px solid #e5e7eb;
+            color: #0a1628;
+        }
+
+        .detail-row:last-child {
+            border-bottom: none;
+        }
+
+        .detail-row.total {
+            background: #f3f4f6;
+            padding: 15px;
+            border-radius: 10px;
+            margin-top: 10px;
+            font-weight: bold;
+            font-size: 1.1rem;
+            border: 2px solid #0a1628;
+        }
+
+        .detail-row .value {
+            font-weight: 600;
+        }
+
+        .highlight-card {
+            background: linear-gradient(135deg, #0a1628 0%, #1a2e4a 100%);
+        }
+
+        .highlight-card .section-title {
+            color: #7dd3fc;
+            border-bottom-color: #7dd3fc;
+        }
+
+        .highlight-card .summary-box {
+            background: rgba(125, 211, 252, 0.15);
+            border-color: rgba(125, 211, 252, 0.3);
+        }
+
+        .highlight-card .summary-box p {
+            color: #7dd3fc;
+        }
+
+        .highlight-card .summary-box p:first-child {
+            color: rgba(125, 211, 252, 0.8);
+        }
+
+        .final-card {
+            background: linear-gradient(135deg, #0a1628 0%, #1a2e4a 100%);
+            padding: 25px;
+            text-align: center;
+        }
+
+        .final-card .final-value {
+            font-size: 2rem;
+            color: #7dd3fc;
+            font-weight: bold;
+            margin: 10px 0;
+        }
+
+        .final-card .final-label {
+            color: #7dd3fc;
+            font-size: 1.2rem;
+            margin-bottom: 10px;
+            font-weight: bold;
+        }
+
+        .total-nacionalizado-card {
+            background: linear-gradient(135deg, #7dd3fc 0%, #38bdf8 100%);
+            padding: 30px;
+            text-align: center;
+            border: 4px solid #0a1628;
+        }
+
+        .total-nacionalizado-card .final-label {
+            color: #0a1628;
+            font-size: 1.4rem;
+            margin-bottom: 15px;
+            font-weight: bold;
+            text-transform: uppercase;
+        }
+
+        .total-nacionalizado-card .final-value {
+            font-size: 2.5rem;
+            color: #0a1628;
+            font-weight: bold;
+            margin: 10px 0;
+        }
+
+        .alert {
+            background: #fef3c7;
+            border: 2px solid #f59e0b;
+            border-radius: 12px;
+            padding: 15px;
+            color: #92400e;
+            margin-top: 20px;
+        }
+
+        .credit {
+            color: #059669 !important;
+        }
+
+        .extras-section {
+            background: #f3f4f6;
+            border: 2px dashed #0a1628;
+            padding: 20px;
+            border-radius: 12px;
+            margin-top: 15px;
+        }
+
+        .extras-section h4 {
+            color: #0a1628;
+            margin-bottom: 15px;
+            font-size: 1rem;
+        }
+
+        .extras-section p {
+            color: #6b7280;
+        }
+
+        @media (max-width: 768px) {
+            .header h1 {
+                font-size: 1.8rem;
+            }
+            
+            .summary-box p:nth-child(2) {
+                font-size: 1.2rem;
+            }
+
+            .total-nacionalizado-card .final-value {
+                font-size: 1.8rem;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <div class="header">
+            <div class="header-box">
+                <h1>Toys for Boys</h1>
+                <p>Calculadora de Importação de Veículos</p>
+            </div>
+            <p style="color: #7dd3fc;">Importação por Encomenda - Estimativa de Custo (NCM 8703)</p>
+        </div>
+
+        <div class="card">
+            <div class="input-group">
+                <div class="input-field">
+                    <label>Valor FOB (Euro)</label>
+                    <input type="number" id="fobEuro" placeholder="440000.00" step="0.01">
+                </div>
+                <div class="input-field">
+                    <label>Taxa Fiscal Euro (R$)</label>
+                    <input type="number" id="taxaEuro" value="6.20" step="0.01">
+                </div>
+            </div>
+
+            <div class="extras-section">
+                <h4>Valores Extras Personalizados (Não incidem na NF)</h4>
+                <div class="input-group">
+                    <div class="input-field">
+                        <label>Valor Extra em R$</label>
+                        <input type="number" id="extraCustomReal" placeholder="0.00" step="0.01" value="0">
+                    </div>
+                    <div class="input-field">
+                        <label>Valor Extra em Euro</label>
+                        <input type="number" id="extraCustomEuro" placeholder="0.00" step="0.01" value="0">
+                    </div>
+                </div>
+                <p style="font-size: 0.85rem; margin-top: 10px;">
+                    Docs & Homologação (€5.000) já estão incluídos automaticamente. Adicione aqui qualquer custo adicional.
+                </p>
+            </div>
+
+            <button class="btn-calculate" onclick="calcular()">Calcular Importação</button>
+        </div>
+
+        <div id="results" class="results">
+            <div class="card highlight-card">
+                <div class="section-title">Resumo Executivo</div>
+                <div class="summary-grid">
+                    <div class="summary-box">
+                        <p>Início do Processo</p>
+                        <p id="inicioEuro"></p>
+                        <p id="inicioReal"></p>
+                    </div>
+                    <div class="summary-box">
+                        <p>Chegada Brasil</p>
+                        <p id="chegadaEuro"></p>
+                        <p id="chegadaReal"></p>
+                    </div>
+                    <div class="summary-box">
+                        <p>TOTAL GERAL</p>
+                        <p id="totalEuro"></p>
+                        <p id="totalReal"></p>
+                    </div>
+                </div>
+            </div>
+
+            <div class="card">
+                <div class="section-title">Valores Base (CIF)</div>
+                <div class="detail-row">
+                    <span>FOB</span>
+                    <span class="value" id="fobReal"></span>
+                </div>
+                <div class="detail-row">
+                    <span>Frete</span>
+                    <span class="value" id="freteReal"></span>
+                </div>
+                <div class="detail-row total">
+                    <span>TOTAL CIF</span>
+                    <span class="value" id="cifTotal"></span>
+                </div>
+            </div>
+
+            <div class="card">
+                <div class="section-title">Tributos Alfandegários</div>
+                <div class="detail-row">
+                    <span>II (35%)</span>
+                    <span class="value" id="ii"></span>
+                </div>
+                <div class="detail-row">
+                    <span>IPI (18,81%)</span>
+                    <span class="value" id="ipi"></span>
+                </div>
+                <div class="detail-row">
+                    <span>PIS (2,62%)</span>
+                    <span class="value" id="pis"></span>
+                </div>
+                <div class="detail-row">
+                    <span>COFINS (12,57%)</span>
+                    <span class="value" id="cofins"></span>
+                </div>
+                <div class="detail-row">
+                    <span>TUS - Taxa Siscomex</span>
+                    <span class="value" id="tus"></span>
+                </div>
+                <div class="detail-row total">
+                    <span>Total de Tributos</span>
+                    <span class="value" id="totalTributos"></span>
+                </div>
+            </div>
+
+            <div class="card">
+                <div class="section-title">Despesas Aduaneiras</div>
+                <div class="detail-row">
+                    <span>DTC + Porto (0,30%)</span>
+                    <span class="value" id="dtc"></span>
+                </div>
+                <div class="detail-row">
+                    <span>Armazenagem (0,30%)</span>
+                    <span class="value" id="armazenagem"></span>
+                </div>
+                <div class="detail-row">
+                    <span>Desconsolidação + Despesas Origem</span>
+                    <span class="value" id="desconsolidacao"></span>
+                </div>
+                <div class="detail-row">
+                    <span>AFRMM (Marinha Mercante)</span>
+                    <span class="value" id="afrmm"></span>
+                </div>
+                <div class="detail-row">
+                    <span>Despacho</span>
+                    <span class="value" id="despacho"></span>
+                </div>
+                <div class="detail-row">
+                    <span>S.D.A.</span>
+                    <span class="value" id="sda"></span>
+                </div>
+                <div class="detail-row">
+                    <span>Remessa Documentos</span>
+                    <span class="value" id="remessa"></span>
+                </div>
+                <div class="detail-row">
+                    <span>Seguro</span>
+                    <span class="value" id="seguro"></span>
+                </div>
+                <div class="detail-row total">
+                    <span>Total Despesas Aduaneiras</span>
+                    <span class="value" id="totalDespesas"></span>
+                </div>
+            </div>
+
+            <div class="card">
+                <div class="section-title">Nota Fiscal de Entrada</div>
+                <div class="detail-row total">
+                    <span>TOTAL DA NF DE ENTRADA</span>
+                    <span class="value" id="nfEntrada"></span>
+                </div>
+            </div>
+
+            <div class="card">
+                <div class="section-title">Créditos (Lucro Real)</div>
+                <div class="detail-row">
+                    <span>IPI</span>
+                    <span class="value credit" id="creditoIPI"></span>
+                </div>
+                <div class="detail-row">
+                    <span>ICMS (Diferido)</span>
+                    <span class="value credit" id="creditoICMS"></span>
+                </div>
+                <div class="detail-row">
+                    <span>PIS</span>
+                    <span class="value credit" id="creditoPIS"></span>
+                </div>
+                <div class="detail-row">
+                    <span>COFINS</span>
+                    <span class="value credit" id="creditoCOFINS"></span>
+                </div>
+            </div>
+
+            <div class="card">
+                <div class="section-title">Custo Líquido</div>
+                <div class="detail-row total">
+                    <span>CUSTO LÍQUIDO DE IMPORTAÇÃO</span>
+                    <span class="value" id="custoLiquido"></span>
+                </div>
+            </div>
+
+            <div class="card">
+                <div class="section-title">Base de Cálculo Faturamento - NFS</div>
+                <div class="detail-row">
+                    <span>Base de Cálculo</span>
+                    <span class="value" id="baseCalculo"></span>
+                </div>
+                <div class="detail-row">
+                    <span>ICMS (12,80%)</span>
+                    <span class="value" id="icmsSaida"></span>
+                </div>
+                <div class="detail-row">
+                    <span>PIS Mercado Interno (2,00%)</span>
+                    <span class="value" id="pisSaida"></span>
+                </div>
+                <div class="detail-row">
+                    <span>COFINS Mercado Interno (9,6%)</span>
+                    <span class="value" id="cofinsSaida"></span>
+                </div>
+                <div class="detail-row">
+                    <span>Margem (0,00%)</span>
+                    <span class="value">R$ 0,00</span>
+                </div>
+                <div class="detail-row total">
+                    <span>Total Encargos (24,40%)</span>
+                    <span class="value" id="totalEncargos"></span>
+                </div>
+                <div class="detail-row">
+                    <span>IPI (18,81%)</span>
+                    <span class="value" id="ipiSaida"></span>
+                </div>
+            </div>
+
+            <div class="card final-card">
+                <div class="final-label">TOTAL DA NF DE SAÍDA</div>
+                <div class="final-value" id="nfSaida"></div>
+                <div id="nfSaidaEuro" style="color: #7dd3fc; opacity: 0.9;"></div>
+            </div>
+
+            <div class="card">
+                <div class="section-title">EXTRAS (Não incidem na NF)</div>
+                <div class="detail-row">
+                    <span>Docs & Homologação (€5.000)</span>
+                    <span class="value" id="docsHomologacao"></span>
+                </div>
+                <div class="detail-row" id="extraCustomRow" style="display: none;">
+                    <span>Extras Personalizados</span>
+                    <span class="value" id="extrasCustom"></span>
+                </div>
+                <div class="detail-row total">
+                    <span>Total Extras</span>
+                    <span class="value" id="totalExtras"></span>
+                </div>
+            </div>
+
+            <div class="card total-nacionalizado-card">
+                <div class="final-label">VALOR TOTAL NACIONALIZADO</div>
+                <div class="final-value" id="valorNacionalizado"></div>
+                <div id="valorNacionalizadoEuro" style="color: #0a1628; opacity: 0.8; font-size: 1.1rem; margin-top: 10px;"></div>
+            </div>
+
+            <div class="alert">
+                <strong>Observação:</strong> Cálculo considerado Canal Verde (sem inspeção física).
+            </div>
+        </div>
+    </div>
+
+    <script>
+        function formatCurrency(value) {
+            return new Intl.NumberFormat('pt-BR', {
+                style: 'currency',
+                currency: 'BRL'
+            }).format(value);
+        }
+
+        function formatEuro(value) {
+            return new Intl.NumberFormat('pt-BR', {
+                style: 'currency',
+                currency: 'EUR'
+            }).format(value);
+        }
+
+        function calcular() {
+            const fob = parseFloat(document.getElementById('fobEuro').value);
+            const taxa = parseFloat(document.getElementById('taxaEuro').value);
+            const extraReal = parseFloat(document.getElementById('extraCustomReal').value) || 0;
+            const extraEuro = parseFloat(document.getElementById('extraCustomEuro').value) || 0;
+
+            if (!fob || fob <= 0 || !taxa || taxa <= 0) {
+                alert('Por favor, preencha todos os campos corretamente!');
+                return;
+            }
+
+            const fobReal = fob * taxa;
+            const freteEuro = 1000;
+            const freteReal = freteEuro * taxa;
+            const totalCIF = fobReal + freteReal;
+
+            const ii = totalCIF * 0.35;
+            const ipi = (totalCIF + ii) * 0.1881;
+            const pis = (totalCIF + ii + ipi) * 0.0262;
+            const cofins = (totalCIF + ii + ipi) * 0.1257;
+            const tus = 154.23;
+            const totalTributos = ii + ipi + pis + cofins + tus;
+
+            const dtcPorto = totalCIF * 0.003;
+            const armazenagem = totalCIF * 0.003;
+            const desconsolidacao = 18800;
+            const afrmm = 744;
+            const despacho = 2000;
+            const sda = 1320;
+            const remessaDocs = 150;
+            const seguro = totalCIF * 0.002634;
+            const totalDespesas = dtcPorto + armazenagem + desconsolidacao + afrmm + despacho + sda + remessaDocs + seguro;
+
+            const nfEntrada = totalCIF + totalTributos + totalDespesas;
+
+            const creditoIPI = ipi;
+            const creditoICMS = 0;
+            const creditoPIS = pis;
+            const creditoCOFINS = cofins;
+
+            const custoLiquido = nfEntrada - creditoIPI - creditoICMS - creditoPIS - creditoCOFINS;
+            const baseCalculo = custoLiquido / 0.756;
+
+            const icmsSaida = baseCalculo * 0.128;
+            const pisSaida = baseCalculo * 0.02;
+            const cofinsSaida = baseCalculo * 0.096;
+            const totalEncargos = icmsSaida + pisSaida + cofinsSaida;
+
+            const ipiSaida = baseCalculo * 0.1881;
+            const nfSaida = baseCalculo + ipiSaida;
+
+            const docsHomologacao = 5000 * taxa;
+            const extrasCustomTotal = extraReal + (extraEuro * taxa);
+            const totalExtras = docsHomologacao + extrasCustomTotal;
+
+            const valorNacionalizado = nfSaida + totalExtras;
+            const valorNacionalizadoEuro = valorNacionalizado / taxa;
+
+            const chegadaBrasilReal = totalCIF + totalTributos + totalDespesas;
+            const chegadaBrasilEuro = chegadaBrasilReal / taxa;
+            const totalGeralReal = valorNacionalizado;
+            const totalGeralEuro = valorNacionalizadoEuro;
+
+            document.getElementById('inicioEuro').textContent = formatEuro(fob);
+            document.getElementById('inicioReal').textContent = formatCurrency(fobReal);
+            document.getElementById('chegadaEuro').textContent = formatEuro(chegadaBrasilEuro);
+            document.getElementById('chegadaReal').textContent = formatCurrency(chegadaBrasilReal);
+            document.getElementById('totalEuro').textContent = formatEuro(totalGeralEuro);
+            document.getElementById('totalReal').textContent = formatCurrency(totalGeralReal);
+
+            document.getElementById('fobReal').textContent = formatCurrency(fobReal);
+            document.getElementById('freteReal').textContent = formatCurrency(freteReal);
+            document.getElementById('cifTotal').textContent = formatCurrency(totalCIF);
+
+            document.getElementById('ii').textContent = formatCurrency(ii);
+            document.getElementById('ipi').textContent = formatCurrency(ipi);
+            document.getElementById('pis').textContent = formatCurrency(pis);
+            document.getElementById('cofins').textContent = formatCurrency(cofins);
+            document.getElementById('tus').textContent = formatCurrency(tus);
+            document.getElementById('totalTributos').textContent = formatCurrency(totalTributos);
+
+            document.getElementById('dtc').textContent = formatCurrency(dtcPorto);
+            document.getElementById('armazenagem').textContent = formatCurrency(armazenagem);
+            document.getElementById('desconsolidacao').textContent = formatCurrency(desconsolidacao);
+            document.getElementById('afrmm').textContent = formatCurrency(afrmm);
+            document.getElementById('despacho').textContent = formatCurrency(despacho);
+            document.getElementById('sda').textContent = formatCurrency(sda);
+            document.getElementById('remessa').textContent = formatCurrency(remessaDocs);
+            document.getElementById('seguro').textContent = formatCurrency(seguro);
+            document.getElementById('totalDespesas').textContent = formatCurrency(totalDespesas);
+
+            document.getElementById('nfEntrada').textContent = formatCurrency(nfEntrada);
+
+            document.getElementById('creditoIPI').textContent = formatCurrency(creditoIPI);
+            document.getElementById('creditoICMS').textContent = formatCurrency(creditoICMS);
+            document.getElementById('creditoPIS').textContent = formatCurrency(creditoPIS);
+            document.getElementById('creditoCOFINS').textContent = formatCurrency(creditoCOFINS);
+
+            document.getElementById('custoLiquido').textContent = formatCurrency(custoLiquido);
+
+            document.getElementById('baseCalculo').textContent = formatCurrency(baseCalculo);
+            document.getElementById('icmsSaida').textContent = formatCurrency(icmsSaida);
+            document.getElementById('pisSaida').textContent = formatCurrency(pisSaida);
+            document.getElementById('cofinsSaida').textContent = formatCurrency(cofinsSaida);
+            document.getElementById('totalEncargos').textContent = formatCurrency(totalEncargos);
+            document.getElementById('ipiSaida').textContent = formatCurrency(ipiSaida);
+
+            document.getElementById('nfSaida').textContent = formatCurrency(nfSaida);
+            document.getElementById('nfSaidaEuro').textContent = formatEuro(nfSaida / taxa);
+
+            document.getElementById('docsHomologacao').textContent = formatCurrency(docsHomologacao);
+            
+            if (extrasCustomTotal > 0) {
+                document.getElementById('extraCustomRow').style.display = 'flex';
+                document.getElementById('extrasCustom').textContent = formatCurrency(extrasCustomTotal);
+            } else {
+                document.getElementById('extraCustomRow').style.display = 'none';
+            }
+            
+            document.getElementById('totalExtras').textContent = formatCurrency(totalExtras);
+
+            document.getElementById('valorNacionalizado').textContent = formatCurrency(valorNacionalizado);
+            document.getElementById('valorNacionalizadoEuro').textContent = formatEuro(valorNacionalizadoEuro);
+
+            document.getElementById('results').classList.add('active');
+            document.getElementById('results').scrollIntoView({ behavior: 'smooth' });
+        }
+
+        document.getElementById('fobEuro').addEventListener('keypress', function(e) {
+            if (e.key === 'Enter') calcular();
+        });
+        document.getElementById('taxaEuro').addEventListener('keypress', function(e) {
+            if (e.key === 'Enter') calcular();
+        });
+        document.getElementById('extraCustomReal').addEventListener('keypress', function(e) {
+            if (e.key === 'Enter') calcular();
+        });
+        document.getElementById('extraCustomEuro').addEventListener('keypress', function(e) {
+            if (e.key === 'Enter') calcular();
+        });
+    </script>
+</body>
+</html>
